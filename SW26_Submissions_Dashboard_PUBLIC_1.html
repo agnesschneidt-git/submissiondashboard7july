@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SW26 Submissions — Programme Intelligence Dashboard</title>
+<style>
+  :root {
+    --purple: #8A30BA;
+    --purple-light: #EDD9F7;
+    --purple-mid: #C47EE6;
+    --teal: #1B6B5A;
+    --teal-light: #D6EDE9;
+    --teal-mid: #3A9B84;
+    --dark-green: #14533A;
+    --dark-green-light: #D4E8E1;
+    --orange: #E86A2E;
+    --orange-light: #FDEADF;
+    --yellow: #D4A017;
+    --yellow-light: #FEF3D0;
+    --red-soft: #E8453C;
+    --slate: #2C3E50;
+    --slate-light: #ECF0F1;
+    --mid-grey: #8E9AA8;
+    --body-bg: #F7F8FA;
+    --white: #FFFFFF;
+    --text: #1A2530;
+    --text-light: #546E7A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background: var(--body-bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ============================
+     HERO
+  ============================ */
+  .hero {
+    background: var(--dark-green);
+    background-image: 
+      radial-gradient(ellipse at 70% 50%, rgba(138,48,186,0.25) 0%, transparent 60%),
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 40px,
+        rgba(255,255,255,0.02) 40px,
+        rgba(255,255,255,0.02) 41px
+      );
+    padding: 48px 64px 40px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+      radial-gradient(circle at 15% 85%, rgba(27,107,90,0.4) 0%, transparent 50%),
+      radial-gradient(circle at 85% 15%, rgba(20,83,58,0.3) 0%, transparent 40%);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    position: relative;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .hero-title {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .hero-title span {
+    color: #7FD8C8;
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 40px;
+    max-width: 560px;
+  }
+
+  .kpi-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .kpi {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 20px 24px;
+    min-width: 140px;
+    backdrop-filter: blur(4px);
+  }
+
+  .kpi-num {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+
+  .kpi-num.purple { color: #C98EE8; }
+  .kpi-num.teal   { color: #7FD8C8; }
+  .kpi-num.orange { color: #F4A46A; }
+  .kpi-num.yellow { color: #F5D468; }
+  .kpi-num.white  { color: #FFFFFF; }
+
+  .kpi-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.3;
+  }
+
+  /* ============================
+     LAYOUT
+  ============================ */
+  .page-body {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 40px 64px 80px;
+  }
+
+  .section {
+    margin-bottom: 48px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--mid-grey);
+    margin-bottom: 6px;
+  }
+
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--dark-green);
+    margin-bottom: 20px;
+    letter-spacing: -0.3px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .span-2 { grid-column: span 2; }
+  .span-3 { grid-column: span 3; }
+
+  /* ============================
+     CARDS
+  ============================ */
+  .card {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid #E8EDF2;
+    padding: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--mid-grey);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #E8EDF2;
+  }
+
+  /* ============================
+     ORG BREAKDOWN BARS
+  ============================ */
+  .org-bar-group { display: flex; flex-direction: column; gap: 10px; }
+
+  .org-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .org-label {
+    font-size: 12px;
+    color: var(--text);
+    min-width: 210px;
+    max-width: 210px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .org-bar-wrap {
+    flex: 1;
+    background: #EEF1F5;
+    border-radius: 6px;
+    height: 22px;
+    overflow: hidden;
+  }
+
+  .org-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    min-width: 28px;
+    transition: width 0.8s ease;
+  }
+
+  .bar-cgiar    { background: linear-gradient(90deg, #14533A, #1B6B5A); }
+  .bar-gov      { background: linear-gradient(90deg, #1A5276, #2874A6); }
+  .bar-ngo      { background: linear-gradient(90deg, #E86A2E, #F4A46A); }
+  .bar-private  { background: linear-gradient(90deg, #8A30BA, #C47EE6); }
+  .bar-uni      { background: linear-gradient(90deg, #D4A017, #F5D468); filter: brightness(0.9); }
+  .bar-ind      { background: linear-gradient(90deg, #546E7A, #8E9AA8); }
+  .bar-other    { background: linear-gradient(90deg, #95A5A6, #BDC3C7); }
+
+  .org-count {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    min-width: 24px;
+    text-align: right;
+  }
+
+  .org-pct {
+    font-size: 11px;
+    color: var(--mid-grey);
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* ============================
+     PIE / DONUT via CSS
+  ============================ */
+  .donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .donut {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .donut-legend {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .legend-label {
+    font-size: 12px;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .legend-val {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ============================
+     TOPIC PILLS / GRID
+  ============================ */
+  .topic-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .topic-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--white);
+    border: 1.5px solid #E0E7ED;
+    border-radius: 30px;
+    padding: 6px 14px 6px 8px;
+    cursor: default;
+    transition: all 0.2s;
+  }
+
+  .topic-pill:hover {
+    border-color: var(--teal);
+    box-shadow: 0 2px 8px rgba(27,107,90,0.12);
+  }
+
+  .pill-count {
+    font-size: 12px;
+    font-weight: 800;
+    color: white;
+    background: var(--teal);
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .pill-count.hi { background: var(--dark-green); }
+  .pill-count.mid { background: var(--teal); }
+  .pill-count.lo { background: var(--mid-grey); }
+
+  .pill-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* ============================
+     FORMAT TILES
+  ============================ */
+  .format-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+
+  .format-tile {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 16px 14px;
+    border: 1.5px solid #E0E7ED;
+    text-align: center;
+  }
+
+  .format-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .format-count {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--dark-green);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .format-name {
+    font-size: 11px;
+    color: var(--text-light);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  /* ============================
+     MATURITY FUNNEL
+  ============================ */
+  .maturity-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mat-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 52px;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .mat-bar-bg {
+    background: #EEF1F5;
+    border-radius: 8px;
+    height: 28px;
+    overflow: hidden;
+  }
+
+  .mat-bar {
+    height: 100%;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .mat-full      { background: linear-gradient(90deg, #14533A, #1B6B5A); }
+  .mat-developed { background: linear-gradient(90deg, #1B6B5A, #3A9B84); }
+  .mat-partial   { background: linear-gradient(90deg, #D4A017, #F5C842); }
+  .mat-topic     { background: linear-gradient(90deg, #E86A2E, #F4A46A); }
+  .mat-wish      { background: linear-gradient(90deg, #8E9AA8, #B5C0CA); }
+
+  .mat-num {
+    font-size: 18px;
+    font-weight: 800;
+    text-align: right;
+    color: var(--text);
+  }
+
+  /* ============================
+     INSIGHT CARDS
+  ============================ */
+  .insight-card {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid #E8EDF2;
+    padding: 22px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    border-left: 4px solid var(--teal);
+  }
+
+  .insight-card.orange { border-left-color: var(--orange); }
+  .insight-card.purple { border-left-color: var(--purple); }
+  .insight-card.red    { border-left-color: var(--red-soft); }
+  .insight-card.yellow { border-left-color: var(--yellow); }
+
+  .insight-tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    background: var(--teal-light);
+    color: var(--teal);
+  }
+  .insight-card.orange .insight-tag { background: var(--orange-light); color: var(--orange); }
+  .insight-card.purple .insight-tag { background: var(--purple-light); color: var(--purple); }
+  .insight-card.red .insight-tag    { background: #FDEAEA; color: var(--red-soft); }
+  .insight-card.yellow .insight-tag { background: var(--yellow-light); color: var(--yellow); }
+
+  .insight-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .insight-body {
+    font-size: 12.5px;
+    color: var(--text-light);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  .insight-implication {
+    background: var(--teal-light);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--dark-green);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .insight-card.orange .insight-implication { background: var(--orange-light); color: #8B3A10; }
+  .insight-card.purple .insight-implication { background: var(--purple-light); color: #5A1A88; }
+  .insight-card.red .insight-implication    { background: #FDEAEA; color: #8B1A1A; }
+  .insight-card.yellow .insight-implication { background: var(--yellow-light); color: #6B4F00; }
+
+  .implication-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 4px;
+    opacity: 0.7;
+  }
+
+  /* ============================
+     QUOTE CARDS
+  ============================ */
+  .quote-card {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid #E8EDF2;
+    padding: 20px 22px;
+    position: relative;
+  }
+
+  .quote-mark {
+    font-size: 56px;
+    color: var(--teal-light);
+    font-family: Georgia, serif;
+    line-height: 0.6;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .quote-text {
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.6;
+    font-style: italic;
+    margin-bottom: 14px;
+  }
+
+  .quote-attr {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .quote-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dark-green);
+  }
+
+  .quote-role {
+    font-size: 11px;
+    color: var(--mid-grey);
+  }
+
+  /* ============================
+     WARNINGS / FLAGS
+  ============================ */
+  .flag-box {
+    background: #FFF8E1;
+    border: 1px solid #F5D468;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+
+  .flag-box.red {
+    background: #FFF0F0;
+    border-color: #FFBBBB;
+  }
+
+  .flag-box.teal {
+    background: var(--teal-light);
+    border-color: var(--teal-mid);
+  }
+
+  .flag-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .flag-icon {
+    font-size: 20px;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .flag-content strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .flag-content p {
+    font-size: 12.5px;
+    color: var(--text-light);
+    line-height: 1.55;
+  }
+
+  /* ============================
+     DIVIDERS
+  ============================ */
+  .divider {
+    border: none;
+    border-top: 1px solid #E4E9EE;
+    margin: 40px 0;
+  }
+
+  /* ============================
+     TABLE-STYLE SESSION LIST
+  ============================ */
+  .session-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .session-table th {
+    background: var(--dark-green);
+    color: white;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .session-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #EEF1F5;
+    vertical-align: top;
+    line-height: 1.4;
+  }
+
+  .session-table tr:nth-child(even) td {
+    background: #F9FBFC;
+  }
+
+  .session-table tr:hover td {
+    background: var(--teal-light);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .badge-cgiar   { background: var(--dark-green-light); color: var(--dark-green); }
+  .badge-ext     { background: var(--orange-light); color: #8B3A10; }
+  .badge-full    { background: var(--teal-light); color: var(--teal); }
+  .badge-dev     { background: var(--dark-green-light); color: var(--dark-green); }
+  .badge-partial { background: var(--yellow-light); color: #6B4F00; }
+  .badge-idea    { background: var(--orange-light); color: #8B3A10; }
+  .badge-main    { background: var(--teal-light); color: var(--teal); }
+  .badge-side    { background: var(--purple-light); color: var(--purple); }
+
+  /* ============================
+     FOOTER
+  ============================ */
+  .footer {
+    background: var(--dark-green);
+    color: rgba(255,255,255,0.6);
+    font-size: 11px;
+    text-align: center;
+    padding: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  .footer span { color: rgba(255,255,255,0.9); font-weight: 600; }
+
+</style>
+</head>
+<body>
+
+<!-- ===================== HERO ===================== -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Scaling Week 2026 · ILRI Campus Nairobi · 22–24 September</div>
+    <h1 class="hero-title">Programme Intelligence<br><span>Submission Analysis</span></h1>
+    <p class="hero-sub">70 co-creation submissions analysed for the experience design team. Who submitted, what they want, and what this crowd needs to make SW26 unforgettable.</p>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-num white">70</div>
+        <div class="kpi-label">Total submissions</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num teal">64</div>
+        <div class="kpi-label">Session proposals<br>(incl. piggyback)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num purple">48</div>
+        <div class="kpi-label">Full proposals<br>(ready to programme)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num orange">23</div>
+        <div class="kpi-label">External submitters<br>(non-CGIAR)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num yellow">35</div>
+        <div class="kpi-label">Unique<br>organisations</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== BODY ===================== -->
+<div class="page-body">
+
+  <!-- ===== WHO SUBMITTED ===== -->
+  <div class="section">
+    <div class="section-label">Diversity Analysis</div>
+    <div class="section-title">Who submitted?</div>
+
+    <div class="grid-2">
+      <!-- Org breakdown bars -->
+      <div class="card">
+        <div class="card-title">By organisation type</div>
+        <div class="org-bar-group">
+          <div class="org-row">
+            <div class="org-label">CGIAR / Centers</div>
+            <div class="org-bar-wrap"><div class="org-bar-fill bar-cgiar" style="width:67%">47</div></div>
+            <div class="org-count">47</div>
+            <div class="org-pct">67%</div>
+          </div>
+          <div class="org-row">
+            <div class="org-label">Government</div>
+            <div class="org-bar-wrap"><div class="org-bar-fill bar-gov" style="width:11%">8</div></div>
+            <div class="org-count">8</div>
+            <div class="org-pct">11%</div>
+          </div>
+          <div class="org-row">
+            <div class="org-label">NGO / Development Agency</div>
+            <div class="org-bar-wrap"><div class="org-bar-fill bar-ngo" style="width:7%">5</div></div>
+            <div class="org-count">5</div>
+            <div class="org-pct">7%</div>
+          </div>
+          <div class="org-row">
+            <div class="org-label">Private Sector / Consulting</div>
+            <div class="org-bar-wrap"><div class="org-bar-fill bar-private" style="width:6%">4</div></div>
+            <div class="org-count">4</div>
+            <div class="org-pct">6%</div>
+          </div>
+          <div class="org-row">
+            <div class="org-label">University / Research</div>
+            <div class="org-bar-wrap"><div class="org-bar-fill bar-uni" style="width:4%"> </div></div>
+            <div class="org-count">3</div>
+            <div class="org-pct">4%</div>
+          </div>
+          <div class="org-row">
+            <div class="org-label">Independent Consultant</div>
+            <div class="org-bar-wrap"><div class="org-bar-fill bar-ind" style="width:3%"> </div></div>
+            <div class="org-count">2</div>
+            <div class="org-pct">3%</div>
+          </div>
+          <div class="org-row">
+            <div class="org-label">Other External</div>
+            <div class="org-bar-wrap"><div class="org-bar-fill bar-other" style="width:1%"> </div></div>
+            <div class="org-count">1</div>
+            <div class="org-pct">1%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column: verdict + key orgs -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="flag-box red">
+          <div class="flag-row">
+            <div class="flag-icon">⚠️</div>
+            <div class="flag-content">
+              <strong>Heavily CGIAR-weighted — not yet a movement</strong>
+              <p>67% of submissions come from CGIAR/Centers. Only 8 truly external organisations submitted session proposals. The event risks becoming an internal CGIAR review if this is not actively corrected in outreach and programme curation.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flag-box teal">
+          <div class="flag-row">
+            <div class="flag-icon">✅</div>
+            <div class="flag-content">
+              <strong>Strong IWMI cluster — 14 submissions</strong>
+              <p>IWMI alone accounts for ~14 submissions and has submitted some of the most substantive proposals (Finance, Fragile Settings, Enabling Environment Toolbox, Demand Intelligence). Represents a distinct intellectual contribution.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flag-box">
+          <div class="flag-row">
+            <div class="flag-icon">🌍</div>
+            <div class="flag-content">
+              <strong>Notable externals: GIZ, Save the Children, Busara, Enabel, FAO</strong>
+              <p>These 5 external organisations bring genuinely different perspectives. Their questions (what should <em>not</em> scale, behavioral barriers, grants misuse) directly challenge CGIAR orthodoxies. Design their sessions to be heard, not just accommodated.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flag-box red">
+          <div class="flag-row">
+            <div class="flag-icon">🚨</div>
+            <div class="flag-content">
+              <strong>Zero farmer / civil society organisation proposals</strong>
+              <p>Farmers and farmer cooperatives are a SW26 persona but have not submitted a single proposal. This is a critical structural gap. The community is talking <em>about</em> farmers, not <em>with</em> them.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ===== TOPIC THEMES ===== -->
+  <div class="section">
+    <div class="section-label">Thematic Analysis</div>
+    <div class="section-title">What are the big themes?</div>
+    <p style="font-size:13px;color:var(--text-light);margin-bottom:20px;">Each submission coded for up to 3 themes. Numbers show how many submissions touch each theme.</p>
+    <div class="topic-grid">
+      <div class="topic-pill"><div class="pill-count hi">41</div><div class="pill-label">Finance &amp; Investment</div></div>
+      <div class="topic-pill"><div class="pill-count hi">27</div><div class="pill-label">Responsible Scaling</div></div>
+      <div class="topic-pill"><div class="pill-count hi">24</div><div class="pill-label">Enabling Environment</div></div>
+      <div class="topic-pill"><div class="pill-count mid">17</div><div class="pill-label">Partnerships</div></div>
+      <div class="topic-pill"><div class="pill-count mid">13</div><div class="pill-label">AI &amp; Digital Tools</div></div>
+      <div class="topic-pill"><div class="pill-count mid">10</div><div class="pill-label">Theory &amp; Frameworks</div></div>
+      <div class="topic-pill"><div class="pill-count mid">8</div><div class="pill-label">Evaluation &amp; Measurement</div></div>
+      <div class="topic-pill"><div class="pill-count mid">8</div><div class="pill-label">General Scaling Practice</div></div>
+      <div class="topic-pill"><div class="pill-count lo">6</div><div class="pill-label">Fragile &amp; Conflict Settings</div></div>
+      <div class="topic-pill"><div class="pill-count lo">6</div><div class="pill-label">Learning &amp; Failure</div></div>
+      <div class="topic-pill"><div class="pill-count lo">4</div><div class="pill-label">Youth &amp; Capacity</div></div>
+      <div class="topic-pill"><div class="pill-count lo">3</div><div class="pill-label">Commodities &amp; Value Chains</div></div>
+      <div class="topic-pill"><div class="pill-count lo">3</div><div class="pill-label">Climate</div></div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <div class="flag-box teal">
+        <div class="flag-row">
+          <div class="flag-icon">💡</div>
+          <div class="flag-content">
+            <strong>Finance &amp; Investment dominates (41 submissions) — this crowd has a money problem</strong>
+            <p>The single strongest topical signal. Submitters are not just researching finance — they are actively trying to connect CGIAR knowledge to IFIs, DFIs, private investors, and blended capital. Programme at least one dedicated finance-focussed track or matchmaking moment. This is the crowd's most practical, action-oriented need.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ===== FORMAT + MATURITY ===== -->
+  <div class="section">
+    <div class="section-label">Programme Design</div>
+    <div class="section-title">Session formats &amp; proposal readiness</div>
+
+    <div class="grid-2">
+      <!-- Formats -->
+      <div class="card">
+        <div class="card-title">Session formats proposed</div>
+        <div class="format-grid">
+          <div class="format-tile">
+            <span class="format-icon">🧑‍💻</span>
+            <div class="format-count">18</div>
+            <div class="format-name">Workshop /<br>Working Session</div>
+          </div>
+          <div class="format-tile">
+            <span class="format-icon">🎙️</span>
+            <div class="format-count">17</div>
+            <div class="format-name">Panel /<br>Plenary</div>
+          </div>
+          <div class="format-tile">
+            <span class="format-icon">⚡</span>
+            <div class="format-count">8</div>
+            <div class="format-name">Interactive<br>Session</div>
+          </div>
+          <div class="format-tile">
+            <span class="format-icon">📊</span>
+            <div class="format-count">7</div>
+            <div class="format-name">Presentation</div>
+          </div>
+          <div class="format-tile">
+            <span class="format-icon">💬</span>
+            <div class="format-count">3</div>
+            <div class="format-name">Dialogue /<br>Fireside</div>
+          </div>
+          <div class="format-tile">
+            <span class="format-icon">🎮</span>
+            <div class="format-count">1</div>
+            <div class="format-name">Creative<br>Format</div>
+          </div>
+          <div class="format-tile">
+            <span class="format-icon">🔀</span>
+            <div class="format-count">4</div>
+            <div class="format-name">Hybrid /<br>Mixed</div>
+          </div>
+          <div class="format-tile" style="border-style:dashed; background:#FAFBFC;">
+            <span class="format-icon">❓</span>
+            <div class="format-count" style="color:var(--mid-grey);">9</div>
+            <div class="format-name">TBD /<br>Unspecified</div>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding:12px;background:var(--yellow-light);border-radius:8px;font-size:12px;color:#6B4F00;">
+          <strong>⚠️ Missing formats:</strong> No field visit, no fishbowl, no World Café, no Open Space, no speed-dating. The <em>Confession Box</em> is the only genuinely novel format. The programme risks defaulting to panels and workshops. Significant opportunity for format diversity.
+        </div>
+      </div>
+
+      <!-- Maturity -->
+      <div class="card">
+        <div class="card-title">Proposal readiness</div>
+        <div class="maturity-bars">
+          <div class="mat-row">
+            <div class="mat-label">Full Proposal</div>
+            <div class="mat-bar-bg"><div class="mat-bar mat-full" style="width:69%">Title + desc + format + co-fac</div></div>
+            <div class="mat-num">48</div>
+          </div>
+          <div class="mat-row">
+            <div class="mat-label">Developed Proposal</div>
+            <div class="mat-bar-bg"><div class="mat-bar mat-developed" style="width:23%">3 of 4 elements</div></div>
+            <div class="mat-num">16</div>
+          </div>
+          <div class="mat-row">
+            <div class="mat-label">Partial Proposal</div>
+            <div class="mat-bar-bg"><div class="mat-bar mat-partial" style="width:1%"> </div></div>
+            <div class="mat-num">1</div>
+          </div>
+          <div class="mat-row">
+            <div class="mat-label">Interest / Wish only</div>
+            <div class="mat-bar-bg"><div class="mat-bar mat-wish" style="width:7%"> </div></div>
+            <div class="mat-num">5</div>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding:12px;background:var(--teal-light);border-radius:8px;font-size:12px;color:var(--dark-green);">
+          <strong>✅ Strong pipeline:</strong> 64 out of 70 submissions are at minimum a developed session proposal. The programme team is not starting from scratch — this is a rich, mostly-ready pool to select from and curate.
+        </div>
+        <div style="margin-top:10px;padding:12px;background:var(--orange-light);border-radius:8px;font-size:12px;color:#8B3A10;">
+          <strong>⚠️ Duplicate/overlapping sessions:</strong> At least 8 pairs of nearly identical submissions detected (same IWMI team, same CGIAR PMU, Scaling Coalition x2, etc.). Consolidation needed before programme build.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ===== EXPERIENCE DESIGN INTELLIGENCE ===== -->
+  <div class="section">
+    <div class="section-label">For the Experience Design Team</div>
+    <div class="section-title">What this crowd needs — synthesis from optional fields</div>
+    <p style="font-size:13px;color:var(--text-light);margin-bottom:24px;">The following is synthesised from goals &amp; offer, one question, avoided topics, and unforgettable moments fields. These fields were optional — the signals below come from people who chose to answer them.</p>
+
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div class="insight-card">
+        <div class="insight-tag">Strongest Signal</div>
+        <div class="insight-title">They want real partnerships, not networking</div>
+        <div class="insight-body">15+ submitters explicitly name finding 1–2 committed collaborators as their goal — not broad networking. The ask is for structured connection moments with follow-through, not open receptions. a coordinator at ICRISAT wants "partnerships built on a shared commitment to work collectively." a researcher at IWMI wants to walk out with "one real tangible outcome, a funder conversation that turns into an actual follow-up."</div>
+        <div class="insight-implication">
+          <div class="implication-label">Design implication</div>
+          Design structured matchmaking into the programme architecture — not optional, not side-lined. Speed-dating with commitment cards, "find your person" exercises, and a post-event follow-up mechanism.
+        </div>
+      </div>
+
+      <div class="insight-card orange">
+        <div class="insight-tag">Critical Gap</div>
+        <div class="insight-title">Failure and trade-offs are systematically avoided</div>
+        <div class="insight-body">The single strongest signal in the avoided-topics field. the Global Innovation Lead at Save the Children, a consultant at Southern Hemisphere, a scientist at CIMMYT, and a scaling practitioner at ILRI all explicitly name this. "Most innovations probably shouldn't scale, and saying so out loud, early, is more respectful to communities and funders than letting weak initiatives limp forward." A Confession Box session has already been proposed — this crowd wants it.</div>
+        <div class="insight-implication">
+          <div class="implication-label">Design implication</div>
+          Make the Confession Box / Failure Fest a marquee moment, not a side event. Programme it prominently. SW2024's failure fest is cited as a high point — don't downgrade it.
+        </div>
+      </div>
+
+      <div class="insight-card purple">
+        <div class="insight-tag">Structural Problem</div>
+        <div class="insight-title">Scientists talking to scientists — practitioners are absent</div>
+        <div class="insight-body">a scientist at ILRI says it most directly: "If we were having this conversation with more practitioners than scientists." The crowd is mostly researchers and programme officers. Farmer and farming cooperative voices are entirely absent from submissions. The event risks remaining self-referential — which is exactly what SW26's founding thesis is trying to fix.</div>
+        <div class="insight-implication">
+          <div class="implication-label">Design implication</div>
+          Proactively recruit farmer voices and frontline practitioners. Not as case studies — as co-equal presenters and panellists. This is the biggest structural design gap.
+        </div>
+      </div>
+
+      <div class="insight-card red">
+        <div class="insight-tag">Watch Out</div>
+        <div class="insight-title">The graveyard of frameworks — meta-awareness is real</div>
+        <div class="insight-body">a Principal Researcher at IWMI explicitly names "the graveyard of frameworks" as a topic the field avoids. Multiple submitters are themselves proposing new tools and frameworks, and are simultaneously aware of framework proliferation. There is a real tension: people want practical tools AND are skeptical of yet more frameworks. the Director of Impact Delivery at icipe asks directly: "Is there evidence the CGIAR scaling framework works?"</div>
+        <div class="insight-implication">
+          <div class="implication-label">Design implication</div>
+          Acknowledge this tension explicitly in the opening plenary. SW26 should demonstrate, not just discuss. Every framework session must include evidence of use, not just design.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="insight-card" style="border-left-color: var(--dark-green);">
+        <div class="insight-tag">Consistent Ask</div>
+        <div class="insight-title">Practical takeaways every session</div>
+        <div class="insight-body">~20 submissions use explicit "leave with X" framing. Participants want tools they have trialled, strategies they have stress-tested, relationships they have started.</div>
+        <div class="insight-implication">
+          <div class="implication-label">Design implication</div>
+          Every session brief should require a stated tangible output. Close each day with a harvest ritual.
+        </div>
+      </div>
+
+      <div class="insight-card" style="border-left-color: var(--yellow);">
+        <div class="insight-tag">Underrepresented</div>
+        <div class="insight-title">Who loses in scaling? Politics of it</div>
+        <div class="insight-body">At least 5 submitters name power asymmetries, political economy of scaling, and "who wins / who loses" as systematically underaddressed. a scientist at Alliance Bioversity-CIAT: scaling is "deeply political."</div>
+        <div class="insight-implication">
+          <div class="implication-label">Design implication</div>
+          Programme a deliberate "provocation" moment — a keynote or red-team session that challenges the room's consensus.
+        </div>
+      </div>
+
+      <div class="insight-card" style="border-left-color: var(--orange);">
+        <div class="insight-tag">Named Blind Spot</div>
+        <div class="insight-title">Fragile settings as a side conversation</div>
+        <div class="insight-body">a postdoctoral fellow at ILRI and a Senior Research Officer at IWMI both flag that fragile/conflict-affected settings get sidelined. Yet 300 million people live in these contexts. The main framework doesn't apply.</div>
+        <div class="insight-implication">
+          <div class="implication-label">Design implication</div>
+          Cluster fragile settings sessions and make them visible in the main programme narrative — not a breakout thread.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ===== VOICES ===== -->
+  <div class="section">
+    <div class="section-label">Direct Voice</div>
+    <div class="section-title">What would make it unforgettable — in their words</div>
+
+    <div class="grid-3">
+      <div class="quote-card">
+        <span class="quote-mark">"</span>
+        <div class="quote-text">One conversation that changes how I think about a problem I thought I already understood.</div>
+        <div class="quote-attr">
+          <div class="quote-name">Director, Busara</div>
+        </div>
+      </div>
+      <div class="quote-card">
+        <span class="quote-mark">"</span>
+        <div class="quote-text">A gathering where people talk about their failures as precisely as their successes. Leaving with 2 or 3 working relationships across sectors where we've actually committed to stress-testing each other's work.</div>
+        <div class="quote-attr">
+          <div class="quote-name">Global Innovation Lead, Save the Children</div>
+        </div>
+      </div>
+      <div class="quote-card">
+        <span class="quote-mark">"</span>
+        <div class="quote-text">If we were having this conversation with more practitioners than scientists.</div>
+        <div class="quote-attr">
+          <div class="quote-name">Scientist, ILRI</div>
+        </div>
+      </div>
+      <div class="quote-card">
+        <span class="quote-mark">"</span>
+        <div class="quote-text">Participants won't leave with another framework or toolkit. They'll leave having listened directly to innovators operating in conflict zones.</div>
+        <div class="quote-attr">
+          <div class="quote-name">Senior Research Officer, IWMI</div>
+        </div>
+      </div>
+      <div class="quote-card">
+        <span class="quote-mark">"</span>
+        <div class="quote-text">Participants leave with a different definition of success. Success is no longer what a project delivers before it closes — but what systems changes persist after it ends.</div>
+        <div class="quote-attr">
+          <div class="quote-name">Senior Research Officer, IWMI</div>
+        </div>
+      </div>
+      <div class="quote-card">
+        <span class="quote-mark">"</span>
+        <div class="quote-text">A one-moment: a participant walks in with a problem they've been stuck on — a stalled pilot, a funding pitch that isn't landing — and walks out with a practical way forward.</div>
+        <div class="quote-attr">
+          <div class="quote-name">Principal Researcher, IWMI</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ===== SESSION LIST ===== -->
+  <div class="section">
+    <div class="section-label">Full Programme View</div>
+    <div class="section-title">All 70 submissions at a glance</div>
+    <p style="font-size:13px;color:var(--text-light);margin-bottom:16px;">Sorted by proposal maturity. See the Excel master list for full descriptions and optional-field responses.</p>
+    <table class="session-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Session Title</th>
+          <th>Role / Job title</th>
+          <th>Organisation</th>
+          <th>Type</th>
+          <th>Format</th>
+          <th>Readiness</th>
+          <th>Programme Slot</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Rethinking Scaling Theory: Gaps, Frontiers, and New Directions</td><td>Scientist</td><td>International Potato Center</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Presentation</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>2</td><td>AI Assesses, You Decide: Scale, Strengthen or Sunset?</td><td>Global Innovation Lead</td><td>Save the Children</td><td><span class="badge badge-ext">External</span></td><td>Interactive Session</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>3</td><td>From Demand to Decisions: Experiencing CGIAR's Demand-Driven Approach</td><td>Research Specialist</td><td>Alliance Bioversity-CIAT</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Workshop</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>4</td><td>Scaling as Negotiation of Power</td><td>Research Specialist</td><td>Alliance Bioversity-CIAT (Kenya)</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Panel / Plenary</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>5</td><td>Risk to Returns: Unlocking Impact Investment Pathways</td><td>Co-Lead, Sustainable Finance Hub</td><td>CGIAR ImpactSF</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Presentation</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-side">Side</span></td></tr>
+        <tr><td>6</td><td>E-PICSA: Scaling Transformative Participatory Climate Services</td><td>Associate Professor</td><td>University of Reading</td><td><span class="badge badge-ext">External</span></td><td>Workshop</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>7</td><td>Where Do Scaling Heroes Come From? Next Generation Champions</td><td>Senior Research Officer</td><td>IWMI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Panel / Plenary</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>8</td><td>Start From Where You Are: Adaptive Scaling Toolkit</td><td>Principal Researcher, Innovation Scaling</td><td>IWMI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Interactive Session</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>9</td><td>Scaling in Fragile and Conflict-Affected Settings</td><td>Scaling Researcher</td><td>IWMI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Panel / Plenary</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>10</td><td>Scaling Beyond Projects: Designing Pathways to Lasting Impact</td><td>Senior Research Officer</td><td>IWMI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Interactive Session</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>11</td><td>Beyond the Numbers — Measuring What Matters for Inclusive Scaling</td><td>Independent Consultant</td><td>Independent</td><td><span class="badge badge-ext">External</span></td><td>Workshop</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>12</td><td>From Scaling Innovations to Scaling Decisions: Governance</td><td>Climate Change Adaptation Research Officer</td><td>Alliance Bioversity-CIAT</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Interactive Session</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>13</td><td>Designing for Equity at Scale: Practical Tools for Responsible Innovation</td><td>Researcher, Gender &amp; Social Inclusion</td><td>IWMI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Workshop</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>14</td><td>Signals to Scale: Interactive Exploration of CGIAR Demand Intelligence Platform</td><td>Regional Researcher</td><td>IWMI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Interactive Session</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>15</td><td>Collective Scaling in Action: ISSCA Multi-Stakeholder Model</td><td>Global Head, ISSCA Coordination</td><td>ICRISAT</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Panel / Plenary</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>16</td><td>From Push to Pull: Rethinking What It Takes to Scale</td><td>Manager, Innovation Hub</td><td>Enabel</td><td><span class="badge badge-ext">External</span></td><td>Dialogue</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>17</td><td>From Scaling Failures to Scaling Intelligence: Heuristic Guides</td><td>PhD Candidate</td><td>Wageningen University</td><td><span class="badge badge-ext">External</span></td><td>Workshop</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>18</td><td>Scaling Unfiltered: Wins, Fails, and Field Truths</td><td>S4I AoW2 Co-lead</td><td>IRRI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Panel / Plenary</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>19</td><td>The Behavior Behind the Algorithm (AI &amp; behavioral science)</td><td>Director</td><td>Busara</td><td><span class="badge badge-ext">External</span></td><td>Interactive Session</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>20</td><td>From Forecast to Farmer Action: Designing AI Climate Tools That Work</td><td>Director</td><td>Busara</td><td><span class="badge badge-ext">External</span></td><td>Workshop</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>21</td><td>The Right Partner, the Right Capital: Unlocking Scale</td><td>Research Officer</td><td>IWMI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Panel / Plenary</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>22</td><td>Scaling Coalition (x2 submissions — consolidate)</td><td>Integrated Expert / Science and Practice of Scaling</td><td>ILRI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Workshop</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>23</td><td>CGIAR Scaling Hub Network</td><td>Scaling Hub Coordinator</td><td>ILRI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Workshop</td><td><span class="badge badge-dev">Developed</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>24</td><td>Scaling Confession Box</td><td>Innovation Portfolio Management Advisor</td><td>CGIAR / WUR</td><td><span class="badge badge-cgiar">CGIAR</span></td><td><span style="font-weight:700;color:var(--purple);">🎭 Creative</span></td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>25</td><td>Epistemic Justice and Agency in Scaling</td><td>Scientist</td><td>ILRI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Dialogue</td><td><span class="badge badge-dev">Developed</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>26</td><td>Responsible Scaling in Action: Science, Practice, and Funding</td><td>Science and Practice of Scaling</td><td>ILRI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Panel / Plenary</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>27</td><td>From Evidence to Funding: AI-Assisted Scaling Strategy Tool</td><td>Innovation and Scaling Specialist</td><td>ILRI</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Workshop</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>28</td><td>Climbing Ladders, Dodging Snakes: Game-Based Look at Scaling</td><td>Research Specialist</td><td>Alliance Bioversity-CIAT</td><td><span class="badge badge-cgiar">CGIAR</span></td><td><span style="font-weight:700;color:var(--purple);">🎮 Game</span></td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>29</td><td>EU Global Gateway: Mapping Agricultural Innovation onto Strategic Corridors</td><td>Fundraising Manager</td><td>CGIAR SO</td><td><span class="badge badge-cgiar">CGIAR</span></td><td>Presentation</td><td><span class="badge badge-dev">Developed</span></td><td><span class="badge badge-side">Side</span></td></tr>
+        <tr><td>30</td><td>From Innovation to Impact: CultiAF's Scaling Journey</td><td>Founding Director</td><td>Southern Hemisphere</td><td><span class="badge badge-ext">External</span></td><td>Workshop</td><td><span class="badge badge-full">Full</span></td><td><span class="badge badge-main">Main</span></td></tr>
+        <tr><td>…</td><td colspan="7" style="color:var(--mid-grey);font-style:italic;">+ 40 further sessions — see Excel master list for complete details</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ===== WHAT'S MISSING ===== -->
+  <div class="section">
+    <div class="section-label">Programme Gaps</div>
+    <div class="section-title">What's missing — for the programme team</div>
+
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="flag-box red">
+          <div class="flag-row">
+            <div class="flag-icon">👩‍🌾</div>
+            <div class="flag-content">
+              <strong>No farmer or smallholder voice in the proposals</strong>
+              <p>Farmers are a SW26 persona. Not a single farmer organisation or cooperative has submitted. Either the outreach didn't reach them, or the form's framing kept them out. This needs active correction before the event, not just a statement about inclusion.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flag-box red">
+          <div class="flag-row">
+            <div class="flag-icon">🌍</div>
+            <div class="flag-content">
+              <strong>Africa outside East Africa is barely present</strong>
+              <p>West Africa, Central Africa, North Africa have minimal representation. Most submissions assume an East/Southern Africa context. For a continental scaling conversation, this is a meaningful gap.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flag-box red">
+          <div class="flag-row">
+            <div class="flag-icon">💰</div>
+            <div class="flag-content">
+              <strong>No venture capital / startup ecosystem voice</strong>
+              <p>A private entrepreneur (AgriSea NZ) is the only such voice. The finance track is dominated by DFI/IFI conversations. The startup and VC perspective — how new sectors actually get traction — is missing.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="flag-box">
+          <div class="flag-row">
+            <div class="flag-icon">📱</div>
+            <div class="flag-content">
+              <strong>No session on digital/last-mile delivery as a scaling vehicle</strong>
+              <p>AI sessions exist, but there's no dedicated proposal on digital extension, mobile money, or tech-for-smallholder-scaling. This is a significant gap given how much African agriculture now runs on mobile.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flag-box">
+          <div class="flag-row">
+            <div class="flag-icon">🎨</div>
+            <div class="flag-content">
+              <strong>Format diversity is low — mostly panels and workshops</strong>
+              <p>No World Café, fishbowl, Open Space Technology, field visit, or speculative design session was proposed. The programme team should introduce at least 2 novel formats that aren't in the proposal pool.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flag-box">
+          <div class="flag-row">
+            <div class="flag-icon">📈</div>
+            <div class="flag-content">
+              <strong>Post-event continuity proposals absent</strong>
+              <p>Almost no submission addresses what happens after SW26. Given the movement/community/festival framing, the programme should deliberately design "what next" moments — Scaling Hub, Scaling Coalition, working groups with commitments.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page-body -->
+
+<div class="footer">
+  <span>Scaling Week 2026</span> · Programme Intelligence Dashboard · Generated from 70 co-creation submissions · July 2026 · For internal use by programme and experience design teams
+</div>
+
+</body>
+</html>
